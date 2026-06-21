@@ -171,7 +171,7 @@ class RedisWebhookDeliveryStore(BaseWebhookDeliveryStore):
         for record in records:
             idem_key = self._idem_key(record.event_id, record.subscription_id)
             pipe.set(idem_key, record.delivery_id, nx=True, ex=idem_ttl)
-            pipe.hset(self._delivery_key(record.delivery_id), mapping=_record_to_hash(record))
+            pipe.hset(self._delivery_key(record.delivery_id), mapping=_record_to_hash(record))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             pipe.zadd(self._ready_key(), {record.delivery_id: _to_ms(record.fire_at)})
         await pipe.execute()
 
@@ -313,7 +313,7 @@ class RedisWebhookDeliveryStore(BaseWebhookDeliveryStore):
         pipe.lpush(key, payload)
         pipe.ltrim(key, 0, self._cfg.attempts_history_limit - 1)
         await pipe.execute()
-        row: Any = await self._r.hget(self._delivery_key(delivery_id), "subscription_id")  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        row: Any = await self._r.hget(self._delivery_key(delivery_id), "subscription_id")
         sid = row.decode("utf-8") if isinstance(row, bytes) else row
         if sid:
             summary = json.dumps(
@@ -335,7 +335,7 @@ class RedisWebhookDeliveryStore(BaseWebhookDeliveryStore):
             )
 
     async def get(self, delivery_id: str) -> DeliveryRecord | None:
-        row: Any = await self._r.hgetall(self._delivery_key(delivery_id))  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        row: Any = await self._r.hgetall(self._delivery_key(delivery_id))
         if not row:
             return None
         return _hash_to_record(row)
@@ -350,6 +350,8 @@ class RedisWebhookDeliveryStore(BaseWebhookDeliveryStore):
             return []
         ids: list[str] = []
         for _stream_id, fields in entries:
+            if fields is None:
+                continue
             raw = fields.get(b"summary") or fields.get("summary")
             if raw is None:
                 continue

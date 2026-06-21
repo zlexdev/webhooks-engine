@@ -4,5 +4,6 @@
   "venvPath": ".",
   "venv": ".venv",
   "reportMissingImports": "none",
-  "reportMissingModuleSource": "none"
+  "reportMissingModuleSource": "none",
+  "reportUnusedVariable": "none"
 }

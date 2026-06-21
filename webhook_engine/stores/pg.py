@@ -10,9 +10,10 @@ The repo protocols below are the contract the app layer must satisfy
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable, Sequence
 from contextlib import AbstractAsyncContextManager
 from datetime import datetime
-from typing import Any, Callable, Sequence
+from typing import Any
 
 from webhook_engine.protocols import (
     SubscriptionReaderProtocol,

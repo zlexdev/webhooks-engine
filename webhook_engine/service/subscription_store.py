@@ -64,10 +64,10 @@ class RedisSubscriptionStore:
     async def for_event(
         self,
         event_name: str,
-        _tenant_id: str | None,
+        _tenant_id: str | None,  # noqa: ARG002
     ) -> list[SubscriptionSnapshot]:
         key = f"{_PREFIX}:event:{event_name}:subs"
-        sub_ids: set[bytes] = await self._r.smembers(key)  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        sub_ids: set[bytes] = await self._r.smembers(key)  # type: ignore[assignment]  # redis-py stubs: returns Awaitable[T]|T
         if not sub_ids:
             return []
 
@@ -95,7 +95,7 @@ class RedisSubscriptionStore:
         return result
 
     async def get_secret(self, subscription_id: str) -> SecretMaterial:
-        secret = await self._r.hget(f"{_PREFIX}:sub:{subscription_id}", "secret")  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        secret = await self._r.hget(f"{_PREFIX}:sub:{subscription_id}", "secret")
         if not secret:
             raise KeyError(f"subscription not found: {subscription_id!r}")
         return SecretMaterial(
@@ -104,7 +104,7 @@ class RedisSubscriptionStore:
             previous_expires_at=None,
         )
 
-    def invalidate_secret(self, _subscription_id: str) -> None:
+    def invalidate_secret(self, _subscription_id: str) -> None:  # noqa: ARG002
         pass  # no cache to invalidate
 
     async def create(
@@ -131,7 +131,7 @@ class RedisSubscriptionStore:
         }
 
         pipe = self._r.pipeline()
-        pipe.hset(f"{_PREFIX}:sub:{sub_id}", mapping=row)
+        pipe.hset(f"{_PREFIX}:sub:{sub_id}", mapping=row)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
         pipe.sadd(f"{_PREFIX}:subs:owner:{owner_id}", sub_id)
         for event_name in events:
             pipe.sadd(f"{_PREFIX}:event:{event_name}:subs", sub_id)
@@ -149,13 +149,13 @@ class RedisSubscriptionStore:
         )
 
     async def get(self, sub_id: str) -> Subscription | None:
-        row: dict[bytes, bytes] = await self._r.hgetall(f"{_PREFIX}:sub:{sub_id}")  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        row: dict[bytes, bytes] = await self._r.hgetall(f"{_PREFIX}:sub:{sub_id}")  # type: ignore[assignment]  # redis-py stubs: returns Awaitable[T]|T
         if not row:
             return None
         return _row_to_sub(row)
 
     async def list_for_owner(self, owner_id: str) -> list[Subscription]:
-        sub_ids: set[bytes] = await self._r.smembers(f"{_PREFIX}:subs:owner:{owner_id}")  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        sub_ids: set[bytes] = await self._r.smembers(f"{_PREFIX}:subs:owner:{owner_id}")  # type: ignore[assignment]  # redis-py stubs: returns Awaitable[T]|T
         if not sub_ids:
             return []
         pipe = self._r.pipeline()
@@ -165,7 +165,7 @@ class RedisSubscriptionStore:
         return [_row_to_sub(r) for r in rows if r]
 
     async def delete(self, sub_id: str) -> bool:
-        row: dict[bytes, bytes] = await self._r.hgetall(f"{_PREFIX}:sub:{sub_id}")  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        row: dict[bytes, bytes] = await self._r.hgetall(f"{_PREFIX}:sub:{sub_id}")  # type: ignore[assignment]  # redis-py stubs: returns Awaitable[T]|T
         if not row:
             return False
         owner_id = row[b"owner_id"].decode()
@@ -189,7 +189,7 @@ class RedisSubscriptionStore:
         key = f"{_PREFIX}:sub:{sub_id}"
         if not await self._r.exists(key):
             return False
-        await self._r.hset(key, "status", status.value)  # type: ignore[misc]  # redis-py stubs: returns Awaitable[T]|T
+        await self._r.hset(key, "status", status.value)  # redis-py stubs: returns Awaitable[T]|T
         return True
 
 

@@ -54,7 +54,7 @@ log: structlog.stdlib.BoundLogger = structlog.get_logger(__name__)
 class MongoSubscriptionStore:
     """CRUD for subscriptions backed by a MongoDB collection (Motor)."""
 
-    def __init__(self, collection: AsyncIOMotorCollection) -> None:  # type: ignore[type-arg]
+    def __init__(self, collection: AsyncIOMotorCollection) -> None:
         self._col = collection
 
     async def ensure_schema(self) -> None:
@@ -68,7 +68,7 @@ class MongoSubscriptionStore:
     async def for_event(
         self,
         event_name: str,
-        tenant_id: str | None,  # noqa: ARG002 — reserved for future multi-tenant filtering
+        _tenant_id: str | None,  # noqa: ARG002 — reserved for future multi-tenant filtering
     ) -> list[SubscriptionSnapshot]:
         """Return active subscriptions interested in *event_name*.
 
@@ -102,7 +102,7 @@ class MongoSubscriptionStore:
             previous_expires_at=None,
         )
 
-    def invalidate_secret(self, subscription_id: str) -> None:  # noqa: ARG002
+    def invalidate_secret(self, _subscription_id: str) -> None:  # noqa: ARG002
         """No-op — Mongo store has no in-process secret cache."""
 
     async def create(
@@ -152,7 +152,7 @@ class MongoSubscriptionStore:
 
     async def delete(self, sub_id: str) -> bool:
         result = await self._col.delete_one({"_id": sub_id})
-        deleted = result.deleted_count > 0
+        deleted = bool(result.deleted_count > 0)
         if deleted:
             log.info("mongo_subscription_store.deleted", sub_id=sub_id)
         return deleted
@@ -169,7 +169,7 @@ class MongoSubscriptionStore:
             {"$set": {"status": status.value}},
         )
         # matched_count is 0 when no document has that _id — correct False return.
-        existed = result.matched_count > 0
+        existed = bool(result.matched_count > 0)
         if existed:
             log.info(
                 "mongo_subscription_store.status_changed",
