@@ -27,17 +27,25 @@ webhook receivers — receivers authenticate deliveries via the HMAC signature.
 
 ## Endpoints
 
+POST/GET only — the path carries the verb, never the HTTP method. Reads take
+their id in the query string; mutations take it in the JSON body. Collection
+reads return a `Page` envelope (`items` / `total` / `limit` / `offset`).
+
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/v1/emit` | Emit an event; fan out to all active subscriptions |
-| `POST` | `/v1/subscriptions` | Create a subscription (returns the secret once) |
-| `GET` | `/v1/subscriptions?owner_id=` | List an owner's subscriptions |
-| `GET` | `/v1/subscriptions/{id}` | Fetch one subscription |
-| `DELETE` | `/v1/subscriptions/{id}` | Delete a subscription |
-| `POST` | `/v1/subscriptions/{id}/pause` | Stop delivery without deleting |
-| `POST` | `/v1/subscriptions/{id}/resume` | Resume a paused subscription |
+| `POST` | `/v1/subscriptions/create` | Create a subscription (returns the secret once) |
+| `GET` | `/v1/subscriptions/list?owner_id=&limit=&offset=` | List an owner's subscriptions |
+| `GET` | `/v1/subscriptions/get?id=` | Fetch one subscription |
+| `POST` | `/v1/subscriptions/delete` | Delete a subscription (body: `{"id": …}`) |
+| `POST` | `/v1/subscriptions/pause` | Stop delivery without deleting (body: `{"id": …}`) |
+| `POST` | `/v1/subscriptions/resume` | Resume a paused subscription (body: `{"id": …}`) |
+| `POST` | `/v1/subscriptions/ping` | Send a test delivery (body: `{"subscription_id": …}`) |
+| `GET` | `/v1/deliveries/list?subscription_id=&limit=&offset=` | Recent deliveries for a subscription |
+| `GET` | `/v1/deliveries/get?id=` | Inspect one delivery |
+| `POST` | `/v1/deliveries/redeliver` | Replay a past delivery (body: `{"id": …}`) |
 | `GET` | `/health` | Liveness (always 200 if process is up) |
-| `GET` | `/ready` | Readiness (200 only if Redis reachable) |
+| `GET` | `/ready` | Readiness (200 only if the backend is reachable) |
 
 ## Emit payload
 

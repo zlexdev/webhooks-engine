@@ -3,16 +3,20 @@
 Thin HTTP layer over :class:`DeliveryAdminService`. Lets an operator see what
 was delivered to a subscriber, replay a past delivery, or fire a synthetic
 ``webhook.ping`` so a subscriber can verify their endpoint end-to-end.
+
+HTTP discipline (backend skill): POST/GET only, verb in the path, id in the
+query string for reads and in the JSON body for mutations.
 """
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from webhook_engine.exceptions import DeliveryNotFound, InvalidWebhookTarget, SubscriptionNotFound
 from webhook_engine.service.delivery_admin import DeliveryAdminService
 from webhook_engine.service.deps import ServiceDeps, get_deps
+from webhook_engine.service.schemas import Page
 from webhook_engine.types import DeliveryRecord
 
 __all__ = ["router"]
@@ -29,6 +33,14 @@ class DeliveryView(BaseModel):
     attempts: int
     target_url: str
     redelivery_of: str | None
+
+
+class DeliveryIdRequest(BaseModel):
+    id: str = Field(..., description="Delivery id")
+
+
+class SubscriptionIdRequest(BaseModel):
+    subscription_id: str = Field(..., description="Subscription id to ping")
 
 
 def _view(record: DeliveryRecord) -> DeliveryView:
@@ -54,53 +66,60 @@ def _auth(key: str, deps: ServiceDeps) -> None:
 
 
 @router.get(
-    "/subscriptions/{sub_id}/deliveries",
-    response_model=list[DeliveryView],
+    "/deliveries/list",
+    response_model=Page[DeliveryView],
     summary="Recent deliveries for a subscription",
 )
 async def list_deliveries(
-    sub_id: str,
+    subscription_id: str,
     limit: int = 50,
+    offset: int = 0,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
-) -> list[DeliveryView]:
+) -> Page[DeliveryView]:
     _auth(x_source_key, deps)
-    records = await _admin(deps).list_for_subscription(sub_id, limit)
-    return [_view(r) for r in records]
+    records = await _admin(deps).list_for_subscription(subscription_id, offset + limit)
+    window = records[offset : offset + limit]
+    return Page(
+        items=[_view(r) for r in window],
+        total=len(records),
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get(
-    "/deliveries/{delivery_id}",
+    "/deliveries/get",
     response_model=DeliveryView,
-    summary="Inspect a single delivery",
+    summary="Inspect a single delivery by id",
 )
 async def get_delivery(
-    delivery_id: str,
+    id: str,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> DeliveryView:
     _auth(x_source_key, deps)
     try:
-        record = await _admin(deps).get(delivery_id)
+        record = await _admin(deps).get(id)
     except DeliveryNotFound as exc:
         raise HTTPException(status_code=404, detail="delivery not found") from exc
     return _view(record)
 
 
 @router.post(
-    "/deliveries/{delivery_id}/redeliver",
+    "/deliveries/redeliver",
     response_model=DeliveryView,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Replay a past delivery",
 )
 async def redeliver(
-    delivery_id: str,
+    body: DeliveryIdRequest,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> DeliveryView:
     _auth(x_source_key, deps)
     try:
-        clone = await _admin(deps).redeliver(delivery_id)
+        clone = await _admin(deps).redeliver(body.id)
     except DeliveryNotFound as exc:
         raise HTTPException(status_code=404, detail="delivery not found") from exc
     except InvalidWebhookTarget as exc:
@@ -109,19 +128,19 @@ async def redeliver(
 
 
 @router.post(
-    "/subscriptions/{sub_id}/ping",
+    "/subscriptions/ping",
     response_model=DeliveryView,
     status_code=status.HTTP_202_ACCEPTED,
-    summary="Send a synthetic test delivery",
+    summary="Send a synthetic test delivery to a subscription",
 )
 async def ping(
-    sub_id: str,
+    body: SubscriptionIdRequest,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> DeliveryView:
     _auth(x_source_key, deps)
     try:
-        record = await _admin(deps).ping(sub_id)
+        record = await _admin(deps).ping(body.subscription_id)
     except SubscriptionNotFound as exc:
         raise HTTPException(status_code=404, detail="subscription not found") from exc
     except InvalidWebhookTarget as exc:

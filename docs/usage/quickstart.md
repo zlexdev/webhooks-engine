@@ -28,7 +28,7 @@ WHE_SOURCE_KEY=secret123 webhook-engine
 A subscription maps an owner + target URL to a set of event names.
 
 ```bash
-curl -X POST localhost:8080/v1/subscriptions \
+curl -X POST localhost:8080/v1/subscriptions/create \
   -H 'X-Source-Key: secret123' \
   -H 'Content-Type: application/json' \
   -d '{

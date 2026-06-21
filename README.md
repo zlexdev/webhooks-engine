@@ -38,7 +38,7 @@ producer ──insert event row──►  [ events table ]
 WHE_SOURCE_KEY=secret123 docker compose up -d
 
 # 2. register a subscriber (returns a `secret` — store it!)
-curl -X POST localhost:8080/v1/subscriptions \
+curl -X POST localhost:8080/v1/subscriptions/create \
   -H 'X-Source-Key: secret123' -H 'Content-Type: application/json' \
   -d '{"owner_id":"acme","url":"https://acme.example/hooks","events":["order.paid"]}'
 

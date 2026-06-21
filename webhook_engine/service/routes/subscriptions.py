@@ -1,20 +1,23 @@
-"""Subscription management CRUD — /v1/subscriptions.
+"""Subscription management — /v1/subscriptions/*.
 
-Subscriptions map an ``owner_id`` + target ``url`` to a set of event
-names. When an event is emitted, all active subscriptions for that event
-receive a signed HTTP POST to their ``url``.
+Subscriptions map an ``owner_id`` + target ``url`` to a set of event names.
+When an event is emitted, all active subscriptions for that event receive a
+signed HTTP POST to their ``url``.
 
-The ``secret`` returned on creation must be stored by the caller — it is
-never returned again. Use it to verify ``X-Webhook-Signature-256`` on
-incoming deliveries.
+The ``secret`` returned on creation must be stored by the caller — it is never
+returned again. Use it to verify ``X-Webhook-Signature-256`` on deliveries.
+
+HTTP discipline (backend skill): POST/GET only, the path carries the verb,
+mutations take the id in the JSON body, reads take it in the query string.
 """
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field, HttpUrl
 
 from webhook_engine.service.deps import ServiceDeps, get_deps
+from webhook_engine.service.schemas import Page
 from webhook_engine.service.subscription_store import Subscription
 
 __all__ = ["router"]
@@ -27,6 +30,10 @@ class CreateSubscriptionRequest(BaseModel):
     url: HttpUrl = Field(..., description="Target URL — must be HTTPS in production")
     events: list[str] = Field(..., min_length=1, description="Event names to subscribe to")
     secret: str | None = Field(default=None, description="Custom HMAC secret; generated if omitted")
+
+
+class SubscriptionIdRequest(BaseModel):
+    id: str = Field(..., description="Subscription id")
 
 
 class SubscriptionResponse(BaseModel):
@@ -51,8 +58,20 @@ def _to_resp(sub: Subscription, include_secret: bool = False) -> SubscriptionRes
     )
 
 
+def _auth(key: str, deps: ServiceDeps) -> None:
+    if key != deps.settings.source_key:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid source key")
+
+
+async def _require(deps: ServiceDeps, sub_id: str) -> Subscription:
+    sub = await deps.sub_store.get(sub_id)
+    if not sub:
+        raise HTTPException(status_code=404, detail="subscription not found")
+    return sub
+
+
 @router.post(
-    "",
+    "/create",
     response_model=SubscriptionResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a subscription",
@@ -78,91 +97,83 @@ async def create_subscription(
 
 
 @router.get(
-    "",
-    response_model=list[SubscriptionResponse],
+    "/list",
+    response_model=Page[SubscriptionResponse],
     summary="List subscriptions for an owner",
 )
 async def list_subscriptions(
     owner_id: str,
+    limit: int = 50,
+    offset: int = 0,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
-) -> list[SubscriptionResponse]:
+) -> Page[SubscriptionResponse]:
     _auth(x_source_key, deps)
     subs = await deps.sub_store.list_for_owner(owner_id)
-    return [_to_resp(s) for s in subs]
+    window = subs[offset : offset + limit]
+    return Page(
+        items=[_to_resp(s) for s in window],
+        total=len(subs),
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get(
-    "/{sub_id}",
+    "/get",
     response_model=SubscriptionResponse,
-    summary="Get a subscription",
+    summary="Get a subscription by id",
 )
 async def get_subscription(
-    sub_id: str,
+    id: str,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> SubscriptionResponse:
     _auth(x_source_key, deps)
-    sub = await deps.sub_store.get(sub_id)
-    if not sub:
-        raise HTTPException(status_code=404, detail="subscription not found")
-    return _to_resp(sub)
-
-
-@router.delete(
-    "/{sub_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    response_class=Response,
-    summary="Delete a subscription",
-)
-async def delete_subscription(
-    sub_id: str,
-    x_source_key: str = Header(..., alias="X-Source-Key"),
-    deps: ServiceDeps = Depends(get_deps),
-) -> Response:
-    _auth(x_source_key, deps)
-    deleted = await deps.sub_store.delete(sub_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="subscription not found")
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return _to_resp(await _require(deps, id))
 
 
 @router.post(
-    "/{sub_id}/pause",
+    "/delete",
+    response_model=SubscriptionResponse,
+    summary="Delete a subscription",
+)
+async def delete_subscription(
+    body: SubscriptionIdRequest,
+    x_source_key: str = Header(..., alias="X-Source-Key"),
+    deps: ServiceDeps = Depends(get_deps),
+) -> SubscriptionResponse:
+    _auth(x_source_key, deps)
+    sub = await _require(deps, body.id)
+    await deps.sub_store.delete(body.id)
+    return _to_resp(sub)
+
+
+@router.post(
+    "/pause",
     response_model=SubscriptionResponse,
     summary="Pause delivery for a subscription",
 )
 async def pause_subscription(
-    sub_id: str,
+    body: SubscriptionIdRequest,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> SubscriptionResponse:
     _auth(x_source_key, deps)
-    await deps.sub_store.pause(sub_id)
-    sub = await deps.sub_store.get(sub_id)
-    if not sub:
-        raise HTTPException(status_code=404, detail="subscription not found")
-    return _to_resp(sub)
+    await deps.sub_store.pause(body.id)
+    return _to_resp(await _require(deps, body.id))
 
 
 @router.post(
-    "/{sub_id}/resume",
+    "/resume",
     response_model=SubscriptionResponse,
     summary="Resume delivery for a paused subscription",
 )
 async def resume_subscription(
-    sub_id: str,
+    body: SubscriptionIdRequest,
     x_source_key: str = Header(..., alias="X-Source-Key"),
     deps: ServiceDeps = Depends(get_deps),
 ) -> SubscriptionResponse:
     _auth(x_source_key, deps)
-    await deps.sub_store.resume(sub_id)
-    sub = await deps.sub_store.get(sub_id)
-    if not sub:
-        raise HTTPException(status_code=404, detail="subscription not found")
-    return _to_resp(sub)
-
-
-def _auth(key: str, deps: ServiceDeps) -> None:
-    if key != deps.settings.source_key:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid source key")
+    await deps.sub_store.resume(body.id)
+    return _to_resp(await _require(deps, body.id))
