@@ -2,16 +2,18 @@
 
 Durable, signed, per-tenant webhook delivery. Another service writes events into a shared database (Postgres or Mongo); this engine reads them, resolves subscriptions, and delivers signed HTTP webhooks with retries, dead-lettering, and SSRF protection. Usable as a **library** or a standalone **microservice**.
 
-**One-liner — run it instantly, no database, no Docker** (in-memory backend, for dev/eval):
+**Copy-paste install — run it instantly, no database, no Docker** (in-memory backend, for dev/eval).
+Copy the whole block and run it:
 
 ```bash
-git clone https://github.com/zlexdev/wehooks-engine && cd wehooks-engine && \
-  pip install "asyncbus @ git+https://github.com/zlexdev/asyncbus.git" -e '.[dev]' && \
-  WHE_BACKEND=memory WHE_SOURCE_KEY=secret123 webhook-engine      # serves on :8080
+git clone https://github.com/zlexdev/wehooks-engine
+cd wehooks-engine
+pip install "asyncbus @ git+https://github.com/zlexdev/asyncbus.git"   # private dep — needs read access
+pip install -e ".[dev]"
+WHE_BACKEND=memory WHE_SOURCE_KEY=secret123 webhook-engine             # serves on :8080
 ```
 
-`asyncbus` is a private dependency — the one-liner installs it from its repo (needs read
-access). State is in-process and lost on restart; use Postgres/Mongo for anything real.
+State is in-process and lost on restart; use Postgres/Mongo for anything real.
 
 **Production — engine + Postgres, fully wired** (the image installs the private `asyncbus`
 via a BuildKit secret, so pass a GitHub token):
