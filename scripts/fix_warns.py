@@ -4,9 +4,10 @@ Copy into a project as `scripts/fix_warns.py` and extend `TRANSFORMS` with the
 patterns that dominate its mypy output. Each transform is a libcst transformer;
 they run in order over every `.py` file and rewrite in place.
 
-Two transforms ship enabled (correct-by-construction, safe to run repeatedly):
+Transforms ship enabled (correct-by-construction, safe to run repeatedly):
   - AddReturnNone        : `def f(...):` with no `return <value>`/`yield` -> `-> None`
   - RemoveObviousDocstring: 1-line docstring that only restates the def name -> drop
+  - HoistDunderAll       : module-level `__all__` -> moved right after the imports
 
 Extension points (implement per project, then add to TRANSFORMS):
   - HoistLocalImports    : import inside a function body -> module top
@@ -117,9 +118,68 @@ class RemoveObviousDocstring(cst.CSTTransformer):
         return updated.with_changes(body=body.with_changes(body=body.body[1:]))
 
 
+def _small_stmts(stmt: cst.BaseStatement) -> list[cst.BaseSmallStatement]:
+    return list(stmt.body) if isinstance(stmt, cst.SimpleStatementLine) else []
+
+
+def _is_import_line(stmt: cst.BaseStatement) -> bool:
+    return any(
+        isinstance(s, cst.Import | cst.ImportFrom) for s in _small_stmts(stmt)
+    )
+
+
+def _is_dunder_all(stmt: cst.BaseStatement) -> bool:
+    for s in _small_stmts(stmt):
+        if isinstance(s, cst.Assign):
+            if any(
+                isinstance(t.target, cst.Name) and t.target.value == "__all__"
+                for t in s.targets
+            ):
+                return True
+        if (
+            isinstance(s, cst.AnnAssign)
+            and isinstance(s.target, cst.Name)
+            and s.target.value == "__all__"
+        ):
+            return True
+    return False
+
+
+class HoistDunderAll(cst.CSTTransformer):
+    """Move a module-level `__all__` to sit right after the import block.
+
+    No-op when there is no `__all__`, no imports, or it is already in place.
+    Placed after ALL top-level imports (incl. `from __future__`); a TYPE_CHECKING
+    block, being compound, is not treated as an import line.
+    """
+
+    def leave_Module(
+        self, original: cst.Module, updated: cst.Module
+    ) -> cst.Module:
+        body = list(updated.body)
+        all_idx = next(
+            (i for i, s in enumerate(body) if _is_dunder_all(s)), None
+        )
+        if all_idx is None:
+            return updated
+        last_import = max(
+            (i for i, s in enumerate(body) if _is_import_line(s)), default=-1
+        )
+        if last_import == -1 or all_idx == last_import + 1:
+            return updated
+        stmt = body.pop(all_idx)
+        last_import = max(
+            (i for i, s in enumerate(body) if _is_import_line(s)), default=-1
+        )
+        stmt = stmt.with_changes(leading_lines=[cst.EmptyLine()])
+        body.insert(last_import + 1, stmt)
+        return updated.with_changes(body=body)
+
+
 TRANSFORMS: list[cst.CSTTransformer] = [
     AddReturnNone(),
     RemoveObviousDocstring(),
+    HoistDunderAll(),
 ]
 
 
