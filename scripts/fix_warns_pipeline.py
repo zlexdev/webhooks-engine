@@ -35,6 +35,17 @@ _RUFF = re.compile(
 )
 
 
+# Codes a Haiku agent can fix mechanically; everything else routes to Sonnet.
+_TRIVIAL_CODES = frozenset({
+    "no-untyped-def", "var-annotated", "annotation-unchecked",
+    "F401", "I001", "UP037", "UP017", "ANN201", "ANN202", "ANN204",
+})
+
+
+def tier_for(code: str) -> str:
+    return "trivial" if code in _TRIVIAL_CODES else "semantic"
+
+
 @dataclass(frozen=True)
 class Issue:
     file: str
@@ -90,9 +101,31 @@ def run_mypy(path: str = ".") -> tuple[int, str]:
     return proc.returncode, proc.stdout + proc.stderr
 
 
-def _cmd_parse(path: str) -> int:
-    _, output = run_mypy(path)
-    grouped = group_by_file(parse_linter_output(output))
+def run_ruff(path: str = ".") -> tuple[int, str]:
+    proc = subprocess.run(["ruff", "check", path], capture_output=True, text=True)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def _cmd_parse(path: str, as_json: bool) -> int:
+    _, mypy_out = run_mypy(path)
+    _, ruff_out = run_ruff(path)
+    grouped = group_by_file(
+        parse_linter_output(mypy_out) + parse_linter_output(ruff_out)
+    )
+    if as_json:
+        payload = {
+            file: {
+                "tier": "semantic"
+                if any(tier_for(i.code) == "semantic" for i in issues)
+                else "trivial",
+                "issues": [
+                    {"line": i.line, "code": i.code, "msg": i.msg} for i in issues
+                ],
+            }
+            for file, issues in grouped.items()
+        }
+        print(json.dumps(payload, ensure_ascii=False))
+        return 0
     if not grouped:
         print("clean — no issues parsed.")
         return 0
@@ -125,7 +158,10 @@ def main() -> int:
         print(__doc__)
         return 2
     if sys.argv[1] == "parse":
-        return _cmd_parse(sys.argv[2] if len(sys.argv) > 2 else ".")
+        args = sys.argv[2:]
+        as_json = "--json" in args
+        paths = [a for a in args if not a.startswith("-")]
+        return _cmd_parse(paths[0] if paths else ".", as_json)
     return _cmd_apply(sys.argv[2])
 
 
