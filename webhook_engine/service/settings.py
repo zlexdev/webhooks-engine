@@ -23,6 +23,7 @@ __all__ = ["EventBackend", "Settings"]
 class EventBackend(StrEnum):
     PG = "pg"
     MONGO = "mongo"
+    MEMORY = "memory"
 
 
 class Settings(BaseSettings):

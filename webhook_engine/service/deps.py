@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol
 
 import httpx
+from fastapi import Request
 
 from libs.shared.time import now_utc
 from webhook_engine.config import (
@@ -33,8 +34,6 @@ __all__ = ["ServiceDeps", "SubscriptionAdminStore", "build_deps", "get_deps"]
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
-    from fastapi import Request
-
     from webhook_engine.ingest.base import BaseEventStore
     from webhook_engine.protocols import (
         SecretMaterial,
@@ -50,7 +49,7 @@ class SubscriptionAdminStore(Protocol):
     """Structural type for the admin surface shared by the PG / Mongo stores."""
 
     async def for_event(
-        self, event_name: str, tenant_id: str | None
+        self, event_name: str, tenant_id: str | None, /
     ) -> list[SubscriptionSnapshot]: ...
     async def get_secret(self, subscription_id: str) -> SecretMaterial: ...
     async def create(
@@ -101,8 +100,10 @@ async def build_deps(settings: Settings) -> ServiceDeps:
 
     if settings.backend is EventBackend.PG:
         backends = await _build_pg(settings)
-    else:
+    elif settings.backend is EventBackend.MONGO:
         backends = await _build_mongo(settings)
+    else:
+        backends = await _build_memory(settings)
 
     dispatcher = WebhookDispatcher(
         signer=HmacSigner(),
@@ -205,6 +206,38 @@ async def _build_mongo(settings: Settings) -> _Backends:
 
     async def _aclose() -> None:
         client.close()
+
+    return _Backends(
+        event_store=event_store,
+        sub_store=sub_store,
+        sub_reader=sub_reader,
+        secret_reader=secret_reader,
+        delivery_store=delivery_store,
+        aclose=_aclose,
+    )
+
+
+async def _build_memory(settings: Settings) -> _Backends:
+    """Dependency-free backend for dev and tests — no Postgres/Mongo/Redis needed.
+
+    Subscriptions reuse the Redis store over an in-process fakeredis (no Lua, so
+    the fake is exact); events and the delivery queue use the pure-Python memory
+    stores. State is per-process and lost on restart — never for production.
+    """
+    import fakeredis.aioredis
+
+    from webhook_engine.ingest.memory import MemoryEventStore
+    from webhook_engine.service.subscription_store import RedisSubscriptionStore, make_readers
+    from webhook_engine.stores.memory import MemoryWebhookDeliveryStore
+
+    fake: Any = fakeredis.aioredis.FakeRedis()
+    event_store = MemoryEventStore()
+    sub_store = RedisSubscriptionStore(fake)
+    sub_reader, secret_reader = make_readers(sub_store)
+    delivery_store = MemoryWebhookDeliveryStore()
+
+    async def _aclose() -> None:
+        await fake.aclose()
 
     return _Backends(
         event_store=event_store,
