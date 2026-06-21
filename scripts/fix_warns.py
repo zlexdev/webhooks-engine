@@ -176,10 +176,118 @@ class HoistDunderAll(cst.CSTTransformer):
         return updated.with_changes(body=body)
 
 
+# typing names that moved to collections.abc with the SAME name (UP035).
+# Renames (AbstractSet->Set) and deprecated (ByteString) are excluded — left to ruff.
+_ABC_NAMES = frozenset({
+    "Callable", "Iterable", "Iterator", "Mapping", "MutableMapping", "Sequence",
+    "MutableSequence", "Collection", "Container", "Hashable", "Sized", "Reversible",
+    "Awaitable", "Coroutine", "AsyncIterable", "AsyncIterator", "AsyncGenerator",
+    "Generator", "MappingView", "KeysView", "ValuesView", "ItemsView", "MutableSet",
+})
+
+
+def _module_name(mod: cst.BaseExpression | None) -> str | None:
+    if isinstance(mod, cst.Name):
+        return mod.value
+    if isinstance(mod, cst.Attribute):
+        base = _module_name(mod.value)
+        return f"{base}.{mod.attr.value}" if base else None
+    return None
+
+
+def _import_from(stmt: cst.BaseStatement, module: str) -> cst.ImportFrom | None:
+    body = _small_stmts(stmt)
+    if len(body) != 1 or not isinstance(body[0], cst.ImportFrom):
+        return None
+    imp = body[0]
+    return imp if _module_name(imp.module) == module else None
+
+
+def _alias_names(imp: cst.ImportFrom) -> list[str] | None:
+    """Plain member names, or None if any has an asname or is a star import."""
+    if isinstance(imp.names, cst.ImportStar):
+        return None
+    out: list[str] = []
+    for alias in imp.names:
+        if alias.asname is not None or not isinstance(alias.name, cst.Name):
+            return None
+        out.append(alias.name.value)
+    return out
+
+
+class TypingToCollectionsAbc(cst.CSTTransformer):
+    """Move `from typing import Callable, Sequence, …` to `collections.abc` (UP035).
+
+    Skips lines with aliases / star imports (left to ruff). Splits mixed imports
+    (keeps non-abc names in typing), merges into an existing collections.abc line
+    when present, else inserts a new one in the import block.
+    """
+
+    def leave_Module(
+        self, original: cst.Module, updated: cst.Module
+    ) -> cst.Module:
+        moved: list[str] = []
+        out: list[cst.BaseStatement] = []
+        for stmt in updated.body:
+            imp = _import_from(stmt, "typing")
+            names = _alias_names(imp) if imp is not None else None
+            if names is None:
+                out.append(stmt)
+                continue
+            move = [n for n in names if n in _ABC_NAMES]
+            keep = [n for n in names if n not in _ABC_NAMES]
+            if not move:
+                out.append(stmt)
+                continue
+            moved.extend(move)
+            if keep:
+                line = cst.parse_statement(f"from typing import {', '.join(keep)}")
+                out.append(
+                    cst.ensure_type(line, cst.SimpleStatementLine).with_changes(
+                        leading_lines=stmt.leading_lines
+                    )
+                )
+            # keep empty → drop the typing line (its slot collapses)
+        if not moved:
+            return updated
+        return updated.with_changes(body=self._place_abc(out, moved))
+
+    def _place_abc(
+        self, out: list[cst.BaseStatement], moved: list[str]
+    ) -> list[cst.BaseStatement]:
+        existing_idx = next(
+            (
+                i
+                for i, s in enumerate(out)
+                if (imp := _import_from(s, "collections.abc")) is not None
+                and _alias_names(imp) is not None
+            ),
+            None,
+        )
+        if existing_idx is not None:
+            prev = cst.ensure_type(out[existing_idx], cst.SimpleStatementLine)
+            imp = _import_from(prev, "collections.abc")
+            current = (_alias_names(imp) if imp is not None else None) or []
+            merged = sorted(set(current) | set(moved))
+            line = cst.parse_statement(f"from collections.abc import {', '.join(merged)}")
+            out[existing_idx] = cst.ensure_type(
+                line, cst.SimpleStatementLine
+            ).with_changes(leading_lines=prev.leading_lines)
+            return out
+        names = ", ".join(sorted(set(moved)))
+        new_line = cst.parse_statement(f"from collections.abc import {names}")
+        last_import = max(
+            (i for i, s in enumerate(out) if _is_import_line(s)), default=-1
+        )
+        out.insert(last_import + 1, new_line)
+        return out
+
+
 TRANSFORMS: list[cst.CSTTransformer] = [
     AddReturnNone(),
     RemoveObviousDocstring(),
     HoistDunderAll(),
+    TypingToCollectionsAbc(),
 ]
 
 
