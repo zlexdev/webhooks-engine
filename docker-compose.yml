@@ -17,7 +17,10 @@ services:
       retries: 5
 
   webhook-engine:
-    build: .
+    build:
+      context: .
+      secrets:
+        - gh_token
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -38,3 +41,9 @@ services:
 
 volumes:
   pg_data:
+
+# Private asyncbus is installed at image build time from this token (BuildKit
+# secret — never written into a layer). Provide it: GH_TOKEN=$(gh auth token).
+secrets:
+  gh_token:
+    environment: GH_TOKEN

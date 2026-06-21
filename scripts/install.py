@@ -51,7 +51,7 @@ def _build_env(args: argparse.Namespace) -> dict[str, str]:
                 "WHE_PG_ATTEMPTS_TABLE": f"{prefix}_delivery_attempts_{suffix}",
             }
         )
-    else:
+    elif args.backend == "mongo":
         env.update(
             {
                 "WHE_MONGO_DSN": args.mongo_dsn,
@@ -73,7 +73,7 @@ def _write_env(env: dict[str, str], path: Path, force: bool) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Generate a .env for webhook-engine")
-    p.add_argument("--backend", choices=["pg", "mongo"], default="pg")
+    p.add_argument("--backend", choices=["pg", "mongo", "memory"], default="pg")
     p.add_argument("--source-key", default=None, help="auth secret; generated if omitted")
     p.add_argument("--prefix", default="wh", help="table/collection name prefix")
     p.add_argument("--suffix", default=None, help="unique suffix; timestamp-hex if omitted")
