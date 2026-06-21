@@ -28,14 +28,12 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
-from asyncbus import EventMeta
 
 from libs.shared.logging import get_logger
 from libs.shared.time import now_utc
 from webhook_engine.config import WebhookPolicyConfig, WebhookRetryConfig
 from webhook_engine.enums import DeliveryStatus, RetryReason
 from webhook_engine.envelope import WebhookEnvelope
-from webhook_engine.events import WebhookDeliveryExhausted
 from webhook_engine.exceptions import InvalidWebhookTarget
 from webhook_engine.host_semaphores import HostSemaphorePool
 from webhook_engine.policy import DeliveryPolicy
@@ -269,6 +267,12 @@ class WebhookDispatcher:
     ) -> DispatchOutcome:
         await self._store.mark_dead(record.delivery_id, attempt)
         if self._bus is not None:
+            # asyncbus is an optional dependency — imported only on the bus path
+            # so the core delivery service installs and runs without it.
+            from asyncbus import EventMeta
+
+            from webhook_engine.events import WebhookDeliveryExhausted
+
             try:
                 await self._bus.emit_post(
                     WebhookDeliveryExhausted(

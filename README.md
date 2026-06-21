@@ -8,18 +8,16 @@ Copy the whole block and run it:
 ```bash
 git clone https://github.com/zlexdev/wehooks-engine
 cd wehooks-engine
-pip install "asyncbus @ git+https://github.com/zlexdev/asyncbus.git"   # private dep — needs read access
 pip install -e ".[dev]"
-WHE_BACKEND=memory WHE_SOURCE_KEY=secret123 webhook-engine             # serves on :8080
+WHE_BACKEND=memory WHE_SOURCE_KEY=secret123 webhook-engine   # serves on :8080
 ```
 
 State is in-process and lost on restart; use Postgres/Mongo for anything real.
 
-**Production — engine + Postgres, fully wired** (the image installs the private `asyncbus`
-via a BuildKit secret, so pass a GitHub token):
+**Production — engine + Postgres, fully wired:**
 
 ```bash
-GH_TOKEN=$(gh auth token) WHE_SOURCE_KEY=$(openssl rand -hex 32) docker compose up
+WHE_SOURCE_KEY=$(openssl rand -hex 32) docker compose up
 ```
 
 Or install and run against your own database:
@@ -50,7 +48,7 @@ producer ──insert event row──►  [ events table ]
 
 ```bash
 # 1. start it (bundles Postgres)
-GH_TOKEN=$(gh auth token) WHE_SOURCE_KEY=secret123 docker compose up -d
+WHE_SOURCE_KEY=secret123 docker compose up -d
 
 # 2. register a subscriber (returns a `secret` — store it!)
 curl -X POST localhost:8080/v1/subscriptions/create \

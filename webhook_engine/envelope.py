@@ -20,9 +20,10 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
-from webhook_engine.meta import WebhookMeta
+if TYPE_CHECKING:
+    from webhook_engine.meta import WebhookMeta
 
 __all__ = [
     "REDACTED_PLACEHOLDER",

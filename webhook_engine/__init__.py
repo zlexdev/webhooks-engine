@@ -46,8 +46,6 @@ from webhook_engine.exceptions import (
     WebhookPermissionDenied,
     WebhookStartupError,
 )
-from webhook_engine.fanout import WebhookFanoutHandler
-from webhook_engine.fanout_installer import WebhookFanoutInstaller
 from webhook_engine.host_semaphores import HostSemaphorePool
 from webhook_engine.http_sender import HttpxSender
 from webhook_engine.ingest import (
@@ -57,7 +55,6 @@ from webhook_engine.ingest import (
     IncomingEvent,
     IngestTickStats,
 )
-from webhook_engine.meta import WebhookMeta, webhook_event
 from webhook_engine.policy import DeliveryPolicy
 from webhook_engine.protocols import (
     Clock,
@@ -66,11 +63,6 @@ from webhook_engine.protocols import (
     SecretReaderProtocol,
     SubscriptionReaderProtocol,
     WebhookDeliveryStoreProtocol,
-)
-from webhook_engine.registry import (
-    WebhookCatalog,
-    WebhookEventEntry,
-    WebhookEventRegistry,
 )
 from webhook_engine.signer import HmacSigner, SignatureHeaders
 from webhook_engine.ssrf_guard import BlockedCidrSet, UrlSafetyValidator
@@ -131,19 +123,13 @@ __all__ = [
     "SubscriptionStatus",
     "UnknownEventName",
     "UrlSafetyValidator",
-    "WebhookCatalog",
     "WebhookDeliveryStoreProtocol",
     "WebhookDispatchConfig",
     "WebhookDispatcher",
     "WebhookEngine",
     "WebhookEnvelope",
     "WebhookEventCollision",
-    "WebhookEventEntry",
-    "WebhookEventRegistry",
-    "WebhookFanoutHandler",
-    "WebhookFanoutInstaller",
     "WebhookLimitsConfig",
-    "WebhookMeta",
     "WebhookMetaMissing",
     "WebhookPermissionDenied",
     "WebhookPolicyConfig",
@@ -155,5 +141,30 @@ __all__ = [
     "redact_payload",
     "sha256_hex",
     "should_auto_redact",
-    "webhook_event",
 ]
+
+# Optional event-bus fan-out surface — requires the `bus` extra (asyncbus). The
+# core delivery service does not import it, so the package loads fine without
+# asyncbus and simply omits these names.
+try:
+    from webhook_engine.fanout import WebhookFanoutHandler as WebhookFanoutHandler
+    from webhook_engine.fanout_installer import (
+        WebhookFanoutInstaller as WebhookFanoutInstaller,
+    )
+    from webhook_engine.meta import WebhookMeta as WebhookMeta
+    from webhook_engine.meta import webhook_event as webhook_event
+    from webhook_engine.registry import WebhookCatalog as WebhookCatalog
+    from webhook_engine.registry import WebhookEventEntry as WebhookEventEntry
+    from webhook_engine.registry import WebhookEventRegistry as WebhookEventRegistry
+except ImportError:
+    pass
+else:
+    __all__ += [
+        "WebhookCatalog",
+        "WebhookEventEntry",
+        "WebhookEventRegistry",
+        "WebhookFanoutHandler",
+        "WebhookFanoutInstaller",
+        "WebhookMeta",
+        "webhook_event",
+    ]

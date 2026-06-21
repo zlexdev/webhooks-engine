@@ -22,14 +22,15 @@ dependencies = [
     "pydantic-settings>=2.3",
     "fastapi>=0.111",
     "uvicorn[standard]>=0.30",
-    # asyncbus — private zlexdev package; install manually:
-    #   pip install "git+https://<PAT>@github.com/zlexdev/asyncbus.git"
-    "asyncbus>=0.1",
 ]
 
 [project.optional-dependencies]
 pg    = ["asyncpg>=0.29", "sqlalchemy[asyncio]>=2.0"]
 mongo = ["motor>=3.4"]
+# Event-bus fan-out integration (define events as classes, emit on a bus). The
+# core delivery service does not need it. asyncbus is a private zlexdev package:
+#   pip install -e ".[bus]" --find-links <private-index>   # or install asyncbus first
+bus   = ["asyncbus>=0.1"]
 dev = [
     "pytest>=8.2",
     "pytest-asyncio>=0.23",
@@ -73,6 +74,12 @@ ignore = ["ANN101", "ANN102", "B008"]
 python_version         = "3.12"
 strict                 = true
 ignore_missing_imports = false
+
+# asyncbus is an optional dependency (the `bus` extra). Let the type-checker
+# pass whether or not it is installed — the bus modules degrade to Any without it.
+[[tool.mypy.overrides]]
+module                 = "asyncbus.*"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
