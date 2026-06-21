@@ -16,6 +16,8 @@ from webhook_engine.enums import InvalidTargetReason
 from webhook_engine.exceptions import InvalidWebhookTarget
 from webhook_engine.types import ResolvedTarget
 
+__all__ = ["BlockedCidrSet", "UrlSafetyValidator"]
+
 
 @dataclass(frozen=True, slots=True)
 class BlockedCidrSet:
@@ -128,6 +130,3 @@ class UrlSafetyValidator:
             raise InvalidWebhookTarget(InvalidTargetReason.UNRESOLVABLE, "no resolved IPs")
         for ip_s in ips:
             self.check_ip(ip_s)
-
-
-__all__ = ["BlockedCidrSet", "UrlSafetyValidator"]

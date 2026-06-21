@@ -40,6 +40,11 @@ from webhook_engine.protocols import (
 from webhook_engine.service.subscription_store import Subscription, _resolve_ip  # noqa: PLC2701
 from webhook_engine.types import SubscriptionSnapshot
 
+__all__ = [
+    "MongoSubscriptionStore",
+    "make_mongo_readers",
+]
+
 if TYPE_CHECKING:
     from motor.motor_asyncio import AsyncIOMotorCollection
 
@@ -215,9 +220,3 @@ def _doc_to_sub(doc: dict[str, Any]) -> Subscription:
         created_at=created_at,
         resolved_ip=doc["resolved_ip"],
     )
-
-
-__all__ = [
-    "MongoSubscriptionStore",
-    "make_mongo_readers",
-]

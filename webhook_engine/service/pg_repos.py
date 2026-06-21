@@ -28,6 +28,13 @@ from webhook_engine.stores.pg import (
 )
 from webhook_engine.types import AttemptRecord, DeliveryRecord
 
+__all__ = [
+    "PgAttemptRepo",
+    "PgDeliveryRepo",
+    "ensure_delivery_schema",
+    "make_pg_delivery_store",
+]
+
 logger = get_logger("webhooks.stores.pg_repos")
 
 
@@ -506,11 +513,3 @@ def make_pg_delivery_store(
         delivery_repo_ctor=_delivery_repo_ctor,
         attempt_repo_ctor=_attempt_repo_ctor,
     )
-
-
-__all__ = [
-    "PgAttemptRepo",
-    "PgDeliveryRepo",
-    "ensure_delivery_schema",
-    "make_pg_delivery_store",
-]

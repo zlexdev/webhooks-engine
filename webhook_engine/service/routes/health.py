@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, Response
 from libs.shared.time import now_utc
 from webhook_engine.service.deps import ServiceDeps, get_deps
 
+__all__ = ["router"]
+
 router = APIRouter(tags=["health"])
 
 
@@ -28,6 +30,3 @@ async def readiness(
     except Exception:  # noqa: BLE001 — readiness reports, never raises
         response.status_code = 503
         return {"status": "backend_unavailable"}
-
-
-__all__ = ["router"]

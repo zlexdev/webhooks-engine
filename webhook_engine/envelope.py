@@ -24,6 +24,14 @@ from typing import Any, ClassVar
 
 from webhook_engine.meta import WebhookMeta
 
+__all__ = [
+    "REDACTED_PLACEHOLDER",
+    "WebhookEnvelope",
+    "redact_payload",
+    "sha256_hex",
+    "should_auto_redact",
+]
+
 _AUTO_REDACT_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"_enc$"),
     re.compile(r"_token$"),
@@ -102,12 +110,3 @@ class WebhookEnvelope:
 
 def sha256_hex(body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
-
-
-__all__ = [
-    "REDACTED_PLACEHOLDER",
-    "WebhookEnvelope",
-    "redact_payload",
-    "sha256_hex",
-    "should_auto_redact",
-]

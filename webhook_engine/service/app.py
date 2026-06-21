@@ -23,6 +23,8 @@ from webhook_engine.service.routes.subscriptions import router as sub_router
 from webhook_engine.service.settings import Settings
 from webhook_engine.service.worker import run_tick_loop
 
+__all__ = ["create_app", "main"]
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or Settings()  # type: ignore[call-arg]  # source_key loaded from WHE_SOURCE_KEY env var
@@ -73,6 +75,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-__all__ = ["create_app", "main"]

@@ -17,6 +17,8 @@ from enum import StrEnum
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+__all__ = ["EventBackend", "Settings"]
+
 
 class EventBackend(StrEnum):
     PG = "pg"
@@ -59,6 +61,3 @@ class Settings(BaseSettings):
     worker_concurrency: int = 20
     lease_ttl_s: int = 30
     drain_timeout_s: float = 10.0
-
-
-__all__ = ["EventBackend", "Settings"]

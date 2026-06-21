@@ -16,6 +16,8 @@ from datetime import datetime
 
 from webhook_engine.ingest.events import IncomingEvent
 
+__all__ = ["BaseEventStore"]
+
 
 class BaseEventStore(ABC):
     @abstractmethod
@@ -52,6 +54,3 @@ class BaseEventStore(ABC):
     @abstractmethod
     async def aclose(self) -> None:
         """Release the backend connection. Idempotent."""
-
-
-__all__ = ["BaseEventStore"]

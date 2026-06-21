@@ -11,6 +11,23 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+__all__ = [
+    "AttemptRecord",
+    "CidrString",
+    "DeliveryId",
+    "DeliveryRecord",
+    "DispatchOutcome",
+    "EnvelopeBody",
+    "EventName",
+    "HostName",
+    "HttpSendResult",
+    "OwnerId",
+    "ResolvedTarget",
+    "SecretToken",
+    "SubscriptionId",
+    "SubscriptionSnapshot",
+]
+
 if TYPE_CHECKING:
     from webhook_engine.config import WebhookRetryConfig
     from webhook_engine.enums import DeliveryStatus
@@ -99,21 +116,3 @@ class SubscriptionSnapshot:
     url: str
     resolved_ip: str
     retry_overrides: WebhookRetryConfig | None
-
-
-__all__ = [
-    "AttemptRecord",
-    "CidrString",
-    "DeliveryId",
-    "DeliveryRecord",
-    "DispatchOutcome",
-    "EnvelopeBody",
-    "EventName",
-    "HostName",
-    "HttpSendResult",
-    "OwnerId",
-    "ResolvedTarget",
-    "SecretToken",
-    "SubscriptionId",
-    "SubscriptionSnapshot",
-]

@@ -25,6 +25,8 @@ from webhook_engine.exceptions import (
 )
 from webhook_engine.meta import WebhookMeta
 
+__all__ = ["WebhookCatalog", "WebhookEventEntry", "WebhookEventRegistry"]
+
 
 @dataclass(frozen=True, slots=True)
 class WebhookEventEntry:
@@ -111,6 +113,3 @@ class WebhookEventRegistry:
         for root in roots:
             walk(root)
         return WebhookCatalog(entries=tuple(entries))
-
-
-__all__ = ["WebhookCatalog", "WebhookEventEntry", "WebhookEventRegistry"]

@@ -22,6 +22,8 @@ from webhook_engine.protocols import (
 )
 from webhook_engine.registry import WebhookCatalog
 
+__all__ = ["WebhookFanoutInstaller"]
+
 if TYPE_CHECKING:
     from asyncbus import BaseEventBus
     from asyncbus.handlers import HandlerRegistry
@@ -88,6 +90,3 @@ class WebhookFanoutInstaller:
 
     def is_installed(self, event_name: str) -> bool:
         return event_name in self._installed
-
-
-__all__ = ["WebhookFanoutInstaller"]

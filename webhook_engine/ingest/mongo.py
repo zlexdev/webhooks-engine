@@ -20,6 +20,8 @@ from libs.shared.logging import get_logger
 from webhook_engine.ingest.base import BaseEventStore
 from webhook_engine.ingest.events import IncomingEvent
 
+__all__ = ["MongoEventStore"]
+
 if TYPE_CHECKING:
     from motor.motor_asyncio import AsyncIOMotorCollection as AsyncIOMotorCollection
 
@@ -183,6 +185,3 @@ class MongoEventStore(BaseEventStore):
         without confusion; the client connection pool is unaffected.
         """
         self._closed = True
-
-
-__all__ = ["MongoEventStore"]

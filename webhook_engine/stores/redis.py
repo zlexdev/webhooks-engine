@@ -27,6 +27,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.stores.base import BaseWebhookDeliveryStore
 from webhook_engine.types import AttemptRecord, DeliveryRecord
 
+__all__ = ["RedisWebhookDeliveryStore"]
+
 if TYPE_CHECKING:
     from redis.asyncio import Redis
 
@@ -372,6 +374,3 @@ class RedisWebhookDeliveryStore(BaseWebhookDeliveryStore):
                 continue
             records.append(_hash_to_record(row))
         return records
-
-
-__all__ = ["RedisWebhookDeliveryStore"]

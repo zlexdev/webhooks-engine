@@ -17,6 +17,8 @@ from pydantic import BaseModel, Field, HttpUrl
 from webhook_engine.service.deps import ServiceDeps, get_deps
 from webhook_engine.service.subscription_store import Subscription
 
+__all__ = ["router"]
+
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
 
 
@@ -164,6 +166,3 @@ async def resume_subscription(
 def _auth(key: str, deps: ServiceDeps) -> None:
     if key != deps.settings.source_key:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid source key")
-
-
-__all__ = ["router"]

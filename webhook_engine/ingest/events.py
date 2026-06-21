@@ -13,6 +13,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+__all__ = ["EventIngestStatus", "IncomingEvent"]
+
 
 class EventIngestStatus(StrEnum):
     """Lifecycle of an ingested event row in the shared store."""
@@ -39,6 +41,3 @@ class IncomingEvent:
     tenant_id: str | None = None
     schema_version: str = "1.0"
     created_at: datetime | None = None
-
-
-__all__ = ["EventIngestStatus", "IncomingEvent"]

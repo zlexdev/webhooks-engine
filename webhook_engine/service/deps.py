@@ -28,6 +28,8 @@ from webhook_engine.service.settings import EventBackend, Settings
 from webhook_engine.signer import HmacSigner
 from webhook_engine.ssrf_guard import UrlSafetyValidator
 
+__all__ = ["ServiceDeps", "SubscriptionAdminStore", "build_deps", "get_deps"]
+
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
@@ -216,6 +218,3 @@ async def _build_mongo(settings: Settings) -> _Backends:
 
 def get_deps(request: Request) -> ServiceDeps:
     return request.app.state.deps  # type: ignore[no-any-return]
-
-
-__all__ = ["ServiceDeps", "SubscriptionAdminStore", "build_deps", "get_deps"]

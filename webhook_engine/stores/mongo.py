@@ -59,6 +59,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.stores.base import BaseWebhookDeliveryStore
 from webhook_engine.types import AttemptRecord, DeliveryId, DeliveryRecord
 
+__all__ = ["MongoWebhookDeliveryStore"]
+
 if TYPE_CHECKING:
     from motor.motor_asyncio import AsyncIOMotorCollection
 
@@ -406,6 +408,3 @@ class MongoWebhookDeliveryStore(BaseWebhookDeliveryStore):
         )
         docs: list[dict[str, Any]] = await cursor.to_list(length=limit)
         return [_doc_to_record(doc) for doc in docs]
-
-
-__all__ = ["MongoWebhookDeliveryStore"]

@@ -49,6 +49,8 @@ from webhook_engine.signer import HmacSigner
 from webhook_engine.ssrf_guard import UrlSafetyValidator
 from webhook_engine.types import AttemptRecord, DeliveryRecord, DispatchOutcome, HttpSendResult
 
+__all__ = ["WebhookDispatcher"]
+
 if TYPE_CHECKING:
     from asyncbus import BaseEventBus
 
@@ -296,6 +298,3 @@ class WebhookDispatcher:
             next_fire_at=None,
             attempt=attempt,
         )
-
-
-__all__ = ["WebhookDispatcher"]

@@ -33,6 +33,8 @@ from webhook_engine.protocols import (
 )
 from webhook_engine.types import DeliveryRecord, SubscriptionSnapshot
 
+__all__ = ["WebhookFanoutHandler"]
+
 if TYPE_CHECKING:
     from asyncbus import BaseEventBus
 
@@ -147,6 +149,3 @@ class WebhookFanoutHandler(EventHandler[BaseEvent]):
             ns["__qualname__"] = qualname
 
         return pytypes.new_class(qualname, (cls,), exec_body=_exec)
-
-
-__all__ = ["WebhookFanoutHandler"]

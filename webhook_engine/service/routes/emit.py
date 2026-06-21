@@ -21,6 +21,8 @@ from pydantic import BaseModel, Field
 from webhook_engine.ingest.events import IncomingEvent
 from webhook_engine.service.deps import ServiceDeps, get_deps
 
+__all__ = ["router"]
+
 router = APIRouter(tags=["emit"])
 
 
@@ -65,6 +67,3 @@ async def emit_event(
         )
     )
     return EmitResponse(accepted=True, event_id=body.event_id)
-
-
-__all__ = ["router"]

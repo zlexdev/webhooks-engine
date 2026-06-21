@@ -22,6 +22,15 @@ from webhook_engine.types import (
     SubscriptionSnapshot,
 )
 
+__all__ = [
+    "Clock",
+    "HttpSenderProtocol",
+    "SecretMaterial",
+    "SecretReaderProtocol",
+    "SubscriptionReaderProtocol",
+    "WebhookDeliveryStoreProtocol",
+]
+
 Clock = Callable[[], datetime]
 
 
@@ -106,13 +115,3 @@ class SecretReaderProtocol(ABC):
 
     @abstractmethod
     def invalidate(self, subscription_id: str) -> None: ...
-
-
-__all__ = [
-    "Clock",
-    "HttpSenderProtocol",
-    "SecretMaterial",
-    "SecretReaderProtocol",
-    "SubscriptionReaderProtocol",
-    "WebhookDeliveryStoreProtocol",
-]

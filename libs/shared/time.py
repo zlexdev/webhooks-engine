@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+__all__ = ["now_utc"]
+
 
 def now_utc() -> datetime:
     return datetime.now(UTC)
-
-
-__all__ = ["now_utc"]

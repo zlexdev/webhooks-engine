@@ -4,6 +4,16 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+__all__ = [
+    "DeliveryStatus",
+    "InvalidTargetReason",
+    "RedactionReason",
+    "RetryReason",
+    "SignatureVersion",
+    "SubscriptionStatus",
+    "WebhookScope",
+]
+
 
 class WebhookScope(StrEnum):
     TENANT = "tenant"
@@ -57,14 +67,3 @@ class InvalidTargetReason(StrEnum):
 
 class SignatureVersion(StrEnum):
     V1 = "v1"
-
-
-__all__ = [
-    "DeliveryStatus",
-    "InvalidTargetReason",
-    "RedactionReason",
-    "RetryReason",
-    "SignatureVersion",
-    "SubscriptionStatus",
-    "WebhookScope",
-]

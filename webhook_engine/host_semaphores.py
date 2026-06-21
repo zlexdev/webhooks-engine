@@ -15,6 +15,8 @@ from contextlib import asynccontextmanager
 from webhook_engine.config import WebhookLimitsConfig
 from webhook_engine.types import HostName
 
+__all__ = ["HostSemaphorePool"]
+
 
 class HostSemaphorePool:
     def __init__(self, limits: WebhookLimitsConfig) -> None:
@@ -44,6 +46,3 @@ class HostSemaphorePool:
 
     def size(self) -> int:
         return len(self._pool)
-
-
-__all__ = ["HostSemaphorePool"]

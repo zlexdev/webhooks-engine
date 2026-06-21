@@ -9,6 +9,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+__all__ = [
+    "DEFAULT_WEBHOOK_POLICY",
+    "WebhookDispatchConfig",
+    "WebhookLimitsConfig",
+    "WebhookPolicyConfig",
+    "WebhookRetryConfig",
+    "WebhookSecurityConfig",
+    "WebhookStorageConfig",
+]
+
 
 @dataclass(frozen=True, slots=True)
 class WebhookRetryConfig:
@@ -99,14 +109,3 @@ class WebhookPolicyConfig:
 
 
 DEFAULT_WEBHOOK_POLICY: WebhookPolicyConfig = WebhookPolicyConfig()
-
-
-__all__ = [
-    "DEFAULT_WEBHOOK_POLICY",
-    "WebhookDispatchConfig",
-    "WebhookLimitsConfig",
-    "WebhookPolicyConfig",
-    "WebhookRetryConfig",
-    "WebhookSecurityConfig",
-    "WebhookStorageConfig",
-]

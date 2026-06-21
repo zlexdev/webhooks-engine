@@ -19,6 +19,8 @@ from libs.shared.logging import get_logger
 from webhook_engine.ingest.base import BaseEventStore
 from webhook_engine.ingest.events import IncomingEvent
 
+__all__ = ["PgEventStore"]
+
 logger = get_logger("webhooks.ingest.pg")
 
 
@@ -218,6 +220,3 @@ class PgEventStore(BaseEventStore):
         self._closed = True
         await self._engine.dispose()
         logger.info("pg_event_store.closed", table=self._table)
-
-
-__all__ = ["PgEventStore"]

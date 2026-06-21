@@ -14,6 +14,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.stores.base import BaseWebhookDeliveryStore
 from webhook_engine.types import AttemptRecord, DeliveryId, DeliveryRecord
 
+__all__ = ["MemoryWebhookDeliveryStore"]
+
 
 class MemoryWebhookDeliveryStore(BaseWebhookDeliveryStore):
     def __init__(self) -> None:
@@ -102,6 +104,3 @@ class MemoryWebhookDeliveryStore(BaseWebhookDeliveryStore):
 
     def _set_status(self, delivery_id: DeliveryId, status: DeliveryStatus) -> None:
         self._records[delivery_id] = replace(self._records[delivery_id], status=status)
-
-
-__all__ = ["MemoryWebhookDeliveryStore"]

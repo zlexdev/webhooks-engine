@@ -15,6 +15,8 @@ import httpx
 from webhook_engine.config import WebhookRetryConfig
 from webhook_engine.enums import DeliveryStatus, RetryReason
 
+__all__ = ["DeliveryPolicy"]
+
 
 class DeliveryPolicy:
     RETRYABLE_REASONS: ClassVar[frozenset[RetryReason]] = frozenset(
@@ -67,6 +69,3 @@ class DeliveryPolicy:
         if reason is None:
             return DeliveryStatus.SENT
         return DeliveryStatus.FAILED_RETRY if will_retry else DeliveryStatus.DEAD_LETTERED
-
-
-__all__ = ["DeliveryPolicy"]

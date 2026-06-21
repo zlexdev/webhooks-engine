@@ -12,6 +12,8 @@ import asyncio
 from libs.shared.logging import get_logger
 from webhook_engine.engine import WebhookEngine
 
+__all__ = ["run_tick_loop"]
+
 _log = get_logger("webhooks.worker")
 
 
@@ -35,6 +37,3 @@ async def run_tick_loop(engine: WebhookEngine, poll_interval_s: float) -> None:
         except Exception as exc:  # noqa: BLE001 — tick loop must never die
             _log.error("tick_unhandled", error=str(exc), exc_info=True)
         await asyncio.sleep(poll_interval_s)
-
-
-__all__ = ["run_tick_loop"]

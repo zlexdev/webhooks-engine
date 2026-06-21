@@ -25,6 +25,15 @@ from webhook_engine.types import (
     SubscriptionSnapshot,
 )
 
+__all__ = [
+    "PgSubscriptionReader",
+    "PgWebhookDeliveryStore",
+    "SessionFactory",
+    "WebhookAttemptRepoProtocol",
+    "WebhookDeliveryRepoProtocol",
+    "WebhookSubscriptionRepoProtocol",
+]
+
 SessionFactory = Callable[[], AbstractAsyncContextManager[Any]]
 
 
@@ -213,13 +222,3 @@ class PgSubscriptionReader(SubscriptionReaderProtocol):
             repo = self._sub_repo_ctor(s)
             rows = await repo.for_event(event_name, tenant_id)
             return list(rows)
-
-
-__all__ = [
-    "PgSubscriptionReader",
-    "PgWebhookDeliveryStore",
-    "SessionFactory",
-    "WebhookAttemptRepoProtocol",
-    "WebhookDeliveryRepoProtocol",
-    "WebhookSubscriptionRepoProtocol",
-]

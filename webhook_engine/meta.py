@@ -15,6 +15,8 @@ from asyncbus import MutablePreEvent, PreEvent
 
 from webhook_engine.enums import WebhookScope
 
+__all__ = ["WebhookMeta", "webhook_event"]
+
 T = TypeVar("T")
 
 
@@ -64,6 +66,3 @@ def webhook_event(meta: WebhookMeta) -> Callable[[type[T]], type[T]]:
         return cls
 
     return _apply
-
-
-__all__ = ["WebhookMeta", "webhook_event"]

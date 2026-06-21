@@ -28,6 +28,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.protocols import Clock, WebhookDeliveryStoreProtocol
 from webhook_engine.types import AttemptRecord, DeliveryRecord, DispatchOutcome
 
+__all__ = ["EngineTickStats", "WebhookEngine"]
+
 
 @dataclass(frozen=True, slots=True)
 class EngineTickStats:
@@ -195,6 +197,3 @@ class WebhookEngine:
             for task in list(self._inflight):
                 task.cancel()
         self._log.info("drain_complete")
-
-
-__all__ = ["EngineTickStats", "WebhookEngine"]

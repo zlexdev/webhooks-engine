@@ -21,6 +21,8 @@ from webhook_engine.enums import SignatureVersion
 from webhook_engine.envelope import sha256_hex
 from webhook_engine.exceptions import SignatureVerificationError
 
+__all__ = ["HmacSigner", "SignatureHeaders"]
+
 
 @dataclass(frozen=True, slots=True)
 class SignatureHeaders:
@@ -102,6 +104,3 @@ class HmacSigner:
         provided = sig.split("=", 1)[1] if "=" in sig else ""
         if not hmac.compare_digest(expected, provided):
             raise SignatureVerificationError("bad mac")
-
-
-__all__ = ["HmacSigner", "SignatureHeaders"]

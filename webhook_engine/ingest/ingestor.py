@@ -19,6 +19,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.exceptions import InvalidWebhookTarget
 from webhook_engine.types import DeliveryRecord
 
+__all__ = ["EventIngestor", "IngestTickStats"]
+
 if TYPE_CHECKING:
     from webhook_engine.ingest.base import BaseEventStore
     from webhook_engine.ingest.events import IncomingEvent
@@ -133,6 +135,3 @@ class EventIngestor:
         if records:
             await self._deliveries.enqueue_many(records)
         return len(records)
-
-
-__all__ = ["EventIngestor", "IngestTickStats"]

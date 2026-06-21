@@ -15,6 +15,8 @@ from webhook_engine.service.delivery_admin import DeliveryAdminService
 from webhook_engine.service.deps import ServiceDeps, get_deps
 from webhook_engine.types import DeliveryRecord
 
+__all__ = ["router"]
+
 router = APIRouter(tags=["deliveries"])
 
 
@@ -125,6 +127,3 @@ async def ping(
     except InvalidWebhookTarget as exc:
         raise HTTPException(status_code=422, detail=f"target blocked: {exc.reason.value}") from exc
     return _view(record)
-
-
-__all__ = ["router"]

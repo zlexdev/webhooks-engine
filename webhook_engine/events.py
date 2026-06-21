@@ -19,6 +19,17 @@ from asyncbus import PostEvent
 from webhook_engine.enums import WebhookScope
 from webhook_engine.meta import WebhookMeta, webhook_event
 
+__all__ = [
+    "WebhookDeliveryExhausted",
+    "WebhookSubscriptionAutoSuspended",
+    "WebhookSubscriptionCreated",
+    "WebhookSubscriptionDeleted",
+    "WebhookSubscriptionPaused",
+    "WebhookSubscriptionResumed",
+    "WebhookSubscriptionSecretRotated",
+    "WebhookSubscriptionUpdated",
+]
+
 
 @webhook_event(
     WebhookMeta(
@@ -160,15 +171,3 @@ class WebhookSubscriptionAutoSuspended(PostEvent):
     reason: str = ""
 
     use_outbox: ClassVar[bool] = False
-
-
-__all__ = [
-    "WebhookDeliveryExhausted",
-    "WebhookSubscriptionAutoSuspended",
-    "WebhookSubscriptionCreated",
-    "WebhookSubscriptionDeleted",
-    "WebhookSubscriptionPaused",
-    "WebhookSubscriptionResumed",
-    "WebhookSubscriptionSecretRotated",
-    "WebhookSubscriptionUpdated",
-]

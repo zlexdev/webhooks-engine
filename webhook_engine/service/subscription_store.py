@@ -30,6 +30,12 @@ from webhook_engine.protocols import (
 )
 from webhook_engine.types import SubscriptionSnapshot
 
+__all__ = [
+    "RedisSubscriptionStore",
+    "Subscription",
+    "make_readers",
+]
+
 if TYPE_CHECKING:
     from redis.asyncio import Redis
 
@@ -241,10 +247,3 @@ def _row_to_sub(row: dict[bytes, bytes]) -> Subscription:
         created_at=datetime.fromisoformat(_s("created_at")),
         resolved_ip=_s("resolved_ip"),
     )
-
-
-__all__ = [
-    "RedisSubscriptionStore",
-    "Subscription",
-    "make_readers",
-]

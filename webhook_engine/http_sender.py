@@ -24,6 +24,8 @@ import httpx
 
 from webhook_engine.types import HttpSendResult
 
+__all__ = ["HttpxSender"]
+
 
 class HttpxSender:
     """Structural impl of :class:`HttpSenderProtocol`.
@@ -104,6 +106,3 @@ class HttpxSender:
         new_headers = dict(headers)
         new_headers.setdefault("Host", parsed.netloc)
         return pinned, new_headers
-
-
-__all__ = ["HttpxSender"]

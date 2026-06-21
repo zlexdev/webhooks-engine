@@ -17,9 +17,6 @@ from webhook_engine.types import (
     SubscriptionSnapshot,
 )
 
-BaseWebhookDeliveryStore = WebhookDeliveryStoreProtocol
-
-
 __all__ = [
     "AttemptRecord",
     "BaseWebhookDeliveryStore",
@@ -28,3 +25,5 @@ __all__ = [
     "SubscriptionSnapshot",
     "WebhookDeliveryStoreProtocol",
 ]
+
+BaseWebhookDeliveryStore = WebhookDeliveryStoreProtocol

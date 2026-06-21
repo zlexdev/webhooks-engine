@@ -14,6 +14,23 @@ from typing import Any
 
 from webhook_engine.enums import InvalidTargetReason
 
+__all__ = [
+    "DeliveryInFlight",
+    "DeliveryNotFound",
+    "EventLimitExceeded",
+    "InvalidWebhookTarget",
+    "SignatureVerificationError",
+    "SubscriptionLimitExceeded",
+    "SubscriptionNotFound",
+    "UnknownEventName",
+    "WebhookError",
+    "WebhookEventCollision",
+    "WebhookMetaMissing",
+    "WebhookPermissionDenied",
+    "WebhookStartupError",
+    "WebhookTenantFieldMissing",
+]
+
 
 class WebhookError(Exception):
     """Base for every error raised inside ``libs/webhooks``.
@@ -109,21 +126,3 @@ class DeliveryInFlight(WebhookError):
 
 class SignatureVerificationError(Exception):
     """Consumer-side helper raised by :meth:`HmacSigner.verify`."""
-
-
-__all__ = [
-    "DeliveryInFlight",
-    "DeliveryNotFound",
-    "EventLimitExceeded",
-    "InvalidWebhookTarget",
-    "SignatureVerificationError",
-    "SubscriptionLimitExceeded",
-    "SubscriptionNotFound",
-    "UnknownEventName",
-    "WebhookError",
-    "WebhookEventCollision",
-    "WebhookMetaMissing",
-    "WebhookPermissionDenied",
-    "WebhookStartupError",
-    "WebhookTenantFieldMissing",
-]

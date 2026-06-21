@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 
 from libs.shared.logging import get_logger
 
+__all__ = ["run_ingest_loop"]
+
 if TYPE_CHECKING:
     from webhook_engine.ingest.ingestor import EventIngestor
 
@@ -34,6 +36,3 @@ async def run_ingest_loop(ingestor: EventIngestor, poll_interval_s: float) -> No
         except Exception as exc:  # noqa: BLE001 — ingest loop must never die
             _log.error("ingest_tick_unhandled", error=str(exc), exc_info=True)
         await asyncio.sleep(poll_interval_s)
-
-
-__all__ = ["run_ingest_loop"]

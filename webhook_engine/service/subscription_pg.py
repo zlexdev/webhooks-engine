@@ -53,6 +53,11 @@ from webhook_engine.protocols import (
 from webhook_engine.service.subscription_store import Subscription, _resolve_ip  # noqa: PLC2701
 from webhook_engine.types import SubscriptionSnapshot
 
+__all__ = [
+    "PgSubscriptionStore",
+    "make_pg_readers",
+]
+
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -315,9 +320,3 @@ def _row_to_sub(row: object) -> Subscription:
         created_at=created_at,
         resolved_ip=row["resolved_ip"],  # type: ignore[index]
     )
-
-
-__all__ = [
-    "PgSubscriptionStore",
-    "make_pg_readers",
-]

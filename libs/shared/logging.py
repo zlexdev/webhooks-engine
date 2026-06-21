@@ -7,6 +7,8 @@ from typing import cast
 
 import structlog
 
+__all__ = ["get_logger"]
+
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
     logging.basicConfig(
@@ -20,6 +22,3 @@ def get_logger(name: str) -> structlog.stdlib.BoundLogger:
         cache_logger_on_first_use=True,
     )
     return cast(structlog.stdlib.BoundLogger, structlog.get_logger(name))
-
-
-__all__ = ["get_logger"]

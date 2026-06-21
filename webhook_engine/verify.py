@@ -31,6 +31,8 @@ import hmac
 import time
 from collections.abc import Mapping
 
+__all__ = ["DEFAULT_WINDOW_S", "WebhookVerificationError", "verify_webhook"]
+
 DEFAULT_WINDOW_S = 300
 
 
@@ -87,6 +89,3 @@ def verify_webhook(
     provided = sig.split("=", 1)[1] if "=" in sig else sig
     if not hmac.compare_digest(expected, provided):
         raise WebhookVerificationError("signature mismatch")
-
-
-__all__ = ["DEFAULT_WINDOW_S", "WebhookVerificationError", "verify_webhook"]

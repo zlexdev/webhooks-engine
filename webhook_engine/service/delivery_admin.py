@@ -16,6 +16,8 @@ from webhook_engine.enums import DeliveryStatus
 from webhook_engine.exceptions import DeliveryNotFound, SubscriptionNotFound
 from webhook_engine.types import DeliveryRecord
 
+__all__ = ["DeliveryAdminService", "PING_EVENT"]
+
 if TYPE_CHECKING:
     from webhook_engine.protocols import WebhookDeliveryStoreProtocol
     from webhook_engine.service.deps import SubscriptionAdminStore
@@ -109,6 +111,3 @@ class DeliveryAdminService:
         )
         await self._store.enqueue_many([record])
         return record
-
-
-__all__ = ["DeliveryAdminService", "PING_EVENT"]
